@@ -1,11 +1,15 @@
 <script>
-	import { onDestroy, onMount } from 'svelte';
+	import { onDestroy } from 'svelte';
 	import { home } from '$lib/store/home.svelte';
-
-	onMount(() => {
+	import { formatDate } from '$lib/utils/datetime.js';
+	import { getTwitterImage } from '$lib/utils/images/twiiter';
+	// import { Tweet } from 'sveltekit-tweet';
+	// import { Tweet } from 'react-tweet';
+	let { data } = $props();
+	$effect(() => {
 		home.value = {
 			bannerProps: {
-				image: 'https://blog.prydwen.gg/wp-content/uploads/2025/05/lc-s6.webp',
+				image: data?.data?.image,
 			},
 			heroProps: {
 				heroChildren: heroFooter,
@@ -35,57 +39,22 @@
 				<div class="space-y-5 lg:space-y-8">
 					<div class="flex items-center gap-x-5 font-mono">
 						<a
-							href="/titles/ml"
+							href="/titles/{data?.data?.tenantSlug}"
 							target="_blank"
 							class="badge badge-md badge-soft badge-info"
 						>
-							Mobile Legends
+							{data?.data?.tenantName}
 						</a>
-						<p class="text-xs text-neutral-200 sm:text-sm">May 08, 2025</p>
+						<p class="text-xs text-neutral-200 sm:text-sm">
+							{formatDate(data?.data?.publishDate)}
+						</p>
 					</div>
 					<h2 class="mt-5 text-3xl font-bold lg:text-5xl">
-						Limbus Company Season 6 PV: Zàng Huā Yín (葬花吟) – Premieres May
-						15, 2025 (KST)
+						{data?.data?.title}
 					</h2>
 					<div class="my-10 flex justify-center">
-						<blockquote
-							class="twitter-tweet"
-							data-lang="en"
-							data-dnt="true"
-							data-theme="dark"
-						>
-							<p lang="ca" dir="ltr">
-								[Limbus Company - PV] <br /><br />Season6 - 葬花吟 [Zàng Huā
-								Yín]<br /><br />2025.05.15 (KST)<a
-									href="https://t.co/SSw4oWAvmL">https://t.co/SSw4oWAvmL</a
-								><a
-									href="https://twitter.com/hashtag/LCB?src=hash&amp;ref_src=twsrc%5Etfw"
-									>#LCB</a
-								>
-								<a
-									href="https://twitter.com/hashtag/%EB%A6%BC%EB%B2%84%EC%8A%A4?src=hash&amp;ref_src=twsrc%5Etfw"
-									>#림버스</a
-								>
-								<a
-									href="https://twitter.com/hashtag/LimbusCompany?src=hash&amp;ref_src=twsrc%5Etfw"
-									>#LimbusCompany</a
-								>
-								<a
-									href="https://twitter.com/hashtag/%E3%83%AA%E3%83%B3%E3%83%90%E3%82%B9?src=hash&amp;ref_src=twsrc%5Etfw"
-									>#リンバス</a
-								>
-								<a href="https://t.co/2SkfiXWrvp">pic.twitter.com/2SkfiXWrvp</a>
-							</p>
-							&mdash; Limbus Company (@LimbusCompany_B)<a
-								href="https://twitter.com/LimbusCompany_B/status/1920816020454879589?ref_src=twsrc%5Etfw"
-								>May 9, 2025</a
-							>
-						</blockquote>
-						<script
-							async
-							src="https://platform.twitter.com/widgets.js"
-							charset="utf-8"
-						></script>
+						<!-- <Tweet tweet={data?.tweet} /> -->
+						<!-- <Tweet id="1628832338187636740" /> -->
 					</div>
 				</div>
 			</div>
@@ -102,7 +71,7 @@
 					<div class="block shrink-0 focus:outline-hidden">
 						<img
 							class="size-10 rounded-full"
-							src="https://pbs.twimg.com/profile_images/1509485712550535168/q_SnRdGP_400x400.jpg"
+							src={getTwitterImage(data?.data?.tenantTwitter?.image)}
 							alt="Avatar"
 						/>
 					</div>
@@ -110,15 +79,17 @@
 						<h5
 							class="text-sm font-semibold text-neutral-200 group-hover:text-neutral-400 group-focus:text-neutral-400"
 						>
-							Limbus Company
+							{data?.data?.tenantTwitter?.accountUsername}
 						</h5>
-						<p class="text-sm text-neutral-500">@LimbusCompany_B</p>
+						<p class="text-sm text-neutral-500">
+							@{data?.data?.tenantTwitter?.accountTag}
+						</p>
 					</div>
 					<div class="grow">
 						<div class="flex justify-end">
 							<a
 								target="_blank"
-								href="https://x.com/LimbusCompany_B"
+								href="https://x.com/{data?.data?.tenantTwitter?.accountTag}"
 								class="btn btn-soft btn-sm btn-info">Follow</a
 							>
 						</div>

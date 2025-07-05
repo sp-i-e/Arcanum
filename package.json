@@ -41,6 +41,8 @@
 	"dependencies": {
 		"daisyui": "^5.0.35",
 		"husky": "^9.1.7",
-		"lint-staged": "^16.0.0"
+		"lint-staged": "^16.0.0",
+		"react-tweet": "^3.2.2",
+		"sveltekit-tweet": "^0.0.22"
 	}
 }
