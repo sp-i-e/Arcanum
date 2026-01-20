@@ -3,13 +3,12 @@
 	import { home } from '$lib/store/home.svelte';
 	import { formatDate } from '$lib/utils/datetime.js';
 	import { getTwitterImage } from '$lib/utils/images/twiiter';
-	// import { Tweet } from 'sveltekit-tweet';
-	// import { Tweet } from 'react-tweet';
+	import { Tweet } from 'sveltweet';
 	let { data } = $props();
 	$effect(() => {
 		home.value = {
 			bannerProps: {
-				image: data?.data?.image,
+				image: data?.blog?.data?.image,
 			},
 			heroProps: {
 				heroChildren: heroFooter,
@@ -39,22 +38,21 @@
 				<div class="space-y-5 lg:space-y-8">
 					<div class="flex items-center gap-x-5 font-mono">
 						<a
-							href="/titles/{data?.data?.tenantSlug}"
+							href="/titles/{data?.blog?.data?.tenantSlug}"
 							target="_blank"
 							class="badge badge-md badge-soft badge-info"
 						>
-							{data?.data?.tenantName}
+							{data?.blog?.data?.tenantName}
 						</a>
 						<p class="text-xs text-neutral-200 sm:text-sm">
-							{formatDate(data?.data?.publishDate)}
+							{formatDate(data?.blog?.data?.publishDate)}
 						</p>
 					</div>
 					<h2 class="mt-5 text-3xl font-bold lg:text-5xl">
-						{data?.data?.title}
+						{data?.blog?.data?.title}
 					</h2>
 					<div class="my-10 flex justify-center">
-						<!-- <Tweet tweet={data?.tweet} /> -->
-						<!-- <Tweet id="1628832338187636740" /> -->
+						<Tweet tweet={data.tweet} />
 					</div>
 				</div>
 			</div>
@@ -71,7 +69,7 @@
 					<div class="block shrink-0 focus:outline-hidden">
 						<img
 							class="size-10 rounded-full"
-							src={getTwitterImage(data?.data?.tenantTwitter?.image)}
+							src={getTwitterImage(data?.blog?.data?.tenantTwitter?.image)}
 							alt="Avatar"
 						/>
 					</div>
@@ -79,17 +77,18 @@
 						<h5
 							class="text-sm font-semibold text-neutral-200 group-hover:text-neutral-400 group-focus:text-neutral-400"
 						>
-							{data?.data?.tenantTwitter?.accountUsername}
+							{data?.blog?.data?.tenantTwitter?.accountUsername}
 						</h5>
 						<p class="text-sm text-neutral-500">
-							@{data?.data?.tenantTwitter?.accountTag}
+							@{data?.blog?.data?.tenantTwitter?.accountTag}
 						</p>
 					</div>
 					<div class="grow">
 						<div class="flex justify-end">
 							<a
 								target="_blank"
-								href="https://x.com/{data?.data?.tenantTwitter?.accountTag}"
+								href="https://x.com/{data?.blog?.data?.tenantTwitter
+									?.accountTag}"
 								class="btn btn-soft btn-sm btn-info">Follow</a
 							>
 						</div>
@@ -99,26 +98,29 @@
 				<div class="divider"></div>
 				<div class="space-y-6">
 					<!-- Media -->
-					<a
-						target="_blank"
-						class="group flex items-center gap-x-6 focus:outline-hidden"
-						href="/blogs/1234"
-					>
-						<div class="grow">
-							<span
-								class="text-sm font-bold text-neutral-200 group-hover:text-neutral-400 group-focus:text-neutral-400"
-							>
-								Reverse: 1999 CN - 2nd Anniversary Preview
-							</span>
-						</div>
-						<div class="size-20 shrink-0 overflow-hidden rounded-lg">
-							<img
-								class="size-full rounded-lg object-cover"
-								src="https://blog.prydwen.gg/wp-content/uploads/2025/05/Blog_Banner.png"
-								alt="Blog thumbnail"
-							/>
-						</div>
-					</a>
+					{#each data?.latestBlogs?.data as latestBlog}
+						<a
+							target="_blank"
+							class="group flex items-center gap-x-6 focus:outline-hidden"
+							href="/blogs/{latestBlog?.id}"
+						>
+							<div class="grow">
+								<span
+									class="text-sm font-bold text-neutral-200 group-hover:text-neutral-400 group-focus:text-neutral-400"
+								>
+									{latestBlog?.title?.substring(0, 60)}
+									{latestBlog?.title?.length > 60 ? '...' : ''}
+								</span>
+							</div>
+							<div class="size-20 shrink-0 overflow-hidden rounded-lg">
+								<img
+									class="size-full rounded-lg object-cover"
+									src={latestBlog?.image}
+									alt="Blog thumbnail"
+								/>
+							</div>
+						</a>
+					{/each}
 					<!-- End Media -->
 				</div>
 			</div>

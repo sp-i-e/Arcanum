@@ -1,15 +1,30 @@
 import { API_BASE_URL, GET_BLOGS_API } from '$lib/constants/apiConstants';
-// import { getTweet } from 'sveltekit-tweet/server';
+import { getTweet } from 'sveltweet/api';
 
 export async function load({ fetch, params }) {
 	try {
-		const res = await fetch(`${API_BASE_URL}${GET_BLOGS_API}/${params.slug}`);
-		// const tweetId = '1694201062717034868';
-		// const tweet = await getTweet(tweetId);
-		const json = await res.json();
+		const latestBlogsParams = {
+			page: '1',
+			size: '5',
+			sort: 'publish_date',
+			order: 'desc',
+		};
+		const latestBlogsQuery = new URLSearchParams(latestBlogsParams).toString();
+
+		const [blogDetail, latestBlogs] = await Promise.all([
+			fetch(`${API_BASE_URL}${GET_BLOGS_API}/${params.slug}`),
+			fetch(`${API_BASE_URL}${GET_BLOGS_API}?${latestBlogsQuery}`),
+		]);
+		const [blogDetailJson, latestBlogsJson] = await Promise.all([
+			blogDetail.json(),
+			latestBlogs.json(),
+		]);
+
+		const tweet = await getTweet(blogDetailJson?.data?.twitterEmbed);
 		return {
-			...json,
-			tweet: '',
+			blog: blogDetailJson,
+			tweet,
+			latestBlogs: latestBlogsJson,
 		};
 	} catch (err) {
 		console.log(err);

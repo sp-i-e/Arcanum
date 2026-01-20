@@ -4,6 +4,7 @@
 	import { home } from '$lib/store/home.svelte';
 	import CharacterSidebar from '$lib/components/sidebar/CharacterSidebar.svelte';
 	let activeTabState = $state('introduction');
+	console.log(data);
 
 	onMount(() => {
 		home.value = {

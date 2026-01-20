@@ -1,10 +1,11 @@
 <script>
 	import Container from '$lib/components/container/Container.svelte';
-	import { onDestroy, onMount } from 'svelte';
+	import { onDestroy } from 'svelte';
 	import { slide } from 'svelte/transition';
 	import { home } from '$lib/store/home.svelte';
 	import BlogBanner from '$lib/images/blogs/bg.jpg';
 	import BlogCard from '$lib/components/blogCard/BlogCard.svelte';
+	import { API_BASE_URL, GET_BLOGS_API } from '$lib/constants/apiConstants.js';
 	let { data } = $props();
 
 	let showFilters = $state(false);
@@ -13,7 +14,7 @@
 		title: '',
 		sort: '',
 	});
-	onMount(() => {
+	$effect(() => {
 		home.value = {
 			bannerProps: {
 				image: BlogBanner,
@@ -34,16 +35,24 @@
 		formFilters[e?.target?.name] = e?.target?.value;
 	};
 
-	const onSubmit = () => {
-		console.log('Form submitted', queryString, formFilters);
+	const onSubmit = async () => {
+		const params = {
+			page: '1',
+			size: '10',
+			sort: formFilters?.sort?.split(':')[0] || '',
+			order: formFilters?.sort?.split(':')[1] || '',
+			filter: formFilters?.title || '',
+			title: queryString || '',
+		};
+		const query = new URLSearchParams(params).toString();
+		const res = await fetch(`${API_BASE_URL}${GET_BLOGS_API}?${query}`);
+		const resJson = await res.json();
+		data = resJson;
+		showFilters = false;
 	};
 
-	let firstHalf = $derived(
-		data?.data?.slice(0, Math.ceil(data?.data?.length / 2))
-	);
-	let secondHalf = $derived(
-		data?.data?.slice(Math.ceil(data?.data?.length / 2))
-	);
+	let firstHalf = $derived(data?.data?.filter((blog, i) => i % 2 == 0));
+	let secondHalf = $derived(data?.data?.filter((blog, i) => i % 2 != 0));
 </script>
 
 <svelte:head>
@@ -90,24 +99,24 @@
 					type="radio"
 					name="title"
 					aria-label="Mobile Legends"
-					value="Mobile Legends"
-					checked={formFilters?.title === 'Mobile Legends'}
+					value="ml"
+					checked={formFilters?.title === 'ml'}
 				/>
 				<input
 					class="btn"
 					type="radio"
 					name="title"
 					aria-label="Arknights"
-					value="Arknights"
-					checked={formFilters?.title === 'Arknights'}
+					value="arknights"
+					checked={formFilters?.title === 'arknights'}
 				/>
 				<input
 					class="btn"
 					type="radio"
 					name="title"
 					aria-label="Genshin Impact"
-					value="Genshin Impact"
-					checked={formFilters?.title === 'Genshin Impact'}
+					value="genshin"
+					checked={formFilters?.title === 'genshin'}
 				/>
 			</form>
 			<div class="divider"></div>
@@ -128,32 +137,32 @@
 					type="radio"
 					name="sort"
 					aria-label="Last Updated"
-					value="lastUpdated"
-					checked={formFilters?.sort === 'lastUpdated'}
+					value="publish_date:desc"
+					checked={formFilters?.sort === 'publish_date:desc'}
 				/>
 				<input
 					class="btn"
 					type="radio"
 					name="sort"
 					aria-label="Oldest Updated"
-					value="oldestUpdated"
-					checked={formFilters?.sort === 'oldestUpdated'}
+					value="publish_date:asc"
+					checked={formFilters?.sort === 'publish_date:asc'}
 				/>
 				<input
 					class="btn"
 					type="radio"
 					name="sort"
 					aria-label="Title Ascending"
-					value="titleAsc"
-					checked={formFilters?.sort === 'titleAsc'}
+					value="title:asc"
+					checked={formFilters?.sort === 'title:asc'}
 				/>
 				<input
 					class="btn"
 					type="radio"
 					name="sort"
 					aria-label="Title Descending"
-					value="titleDesc"
-					checked={formFilters?.sort === 'titleDesc'}
+					value="title:desc"
+					checked={formFilters?.sort === 'title:desc'}
 				/>
 			</form>
 		</div>
